@@ -1,9 +1,19 @@
 @import 'tailwindcss';
-
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-
+@source '../**/*.blade.php';
+@source '../**/*.js';
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-primary: #142e26;
+    --color-secondary: #a3e635;
+    --color-background: #f5f7f6;
+}
+@layer components {
+    .panel { @apply rounded-2xl border border-gray-200 bg-white p-5 shadow-sm; }
+    .btn { @apply inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-900 disabled:opacity-50; }
+    .field { @apply w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm; }
+    .table-wrap { @apply overflow-x-auto rounded-xl border border-gray-200 bg-white; }
+    .data-table { @apply w-full whitespace-nowrap text-left text-sm; }
+    .data-table th { @apply bg-gray-50 p-4 text-gray-600; }
+    .data-table td { @apply border-t border-gray-100 p-4; }
 }
