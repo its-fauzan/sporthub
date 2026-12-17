@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth,Password,Hash};
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -33,6 +34,23 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
         return redirect()->intended(route('home'));
+    }
+
+    public function profile(Request $request)
+    {
+        return view('auth.profile',['user'=>$request->user()]);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user=$request->user();
+        $data=$request->validate(['name'=>'required|string|max:255','phone'=>'nullable|string|max:20',
+            'email'=>['required','email','max:255',Rule::unique('users')->ignore($user->id)]]);
+        if ($user->email !== $data['email']) {
+            $user->email_verified_at=null;
+        }
+        $user->fill($data)->save();
+        return back()->with('success','Profil berhasil diperbarui.');
     }
 
     public function logout(Request $request)

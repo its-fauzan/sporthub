@@ -16,7 +16,7 @@ class AvailabilityService
         $slots = [];
         for ($time=$open; $time->addHour()->lte($close); $time=$time->addHour()) {
             $start=$time->format('H:i:s'); $end=$time->addHour()->format('H:i:s');
-            $overlap=fn($row)=>$row->start_time < $end && $row->end_time > $start;
+            $overlap=fn($row)=>substr($row->start_time,0,5) < substr($end,0,5) && substr($row->end_time,0,5) > substr($start,0,5);
             $status=match(true) {
                 !$court->is_active=>'inactive',
                 $time->lte($now)=>'past',

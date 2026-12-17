@@ -56,3 +56,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth','role:admin'])->group
     Route::get('/schedules',[\App\Http\Controllers\Admin\OperationsController::class,'schedules'])->name('schedules.index');
     Route::get('/reports',[\App\Http\Controllers\Admin\ReportController::class,'index'])->name('reports.index');
 });
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile',[AuthController::class,'profile'])->name('profile.edit');
+    Route::put('/profile',[AuthController::class,'updateProfile'])->name('profile.update');
+});

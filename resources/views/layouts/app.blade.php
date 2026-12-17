@@ -15,6 +15,7 @@
             @auth
                 @if(auth()->user()->isAdmin())<a href="{{ route('admin.dashboard') }}">Dashboard</a>
                 @elseif(Route::has('customer.bookings.index'))<a href="{{ route('customer.bookings.index') }}">Pesanan Saya</a>@endif
+                <a href="{{ route('profile.edit') }}">Profil</a>
                 <form action="{{ route('logout') }}" method="POST">@csrf<button>Keluar</button></form>
             @else
                 <a href="{{ route('login') }}">Masuk</a><a href="{{ route('register') }}" class="rounded-lg bg-secondary px-3 py-2 font-semibold text-primary">Daftar</a>

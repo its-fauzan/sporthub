@@ -1,58 +1,45 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SportHub
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem informasi reservasi lapangan olahraga untuk Big Project Pemrograman Framework. Laravel 13, MySQL, Blade, Tailwind CSS, JavaScript, REST API, dan Midtrans Snap Sandbox.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Pelanggan: registrasi, login, reset password, profil, katalog, jadwal interaktif, checkout, penyewaan peralatan, pembayaran dan bukti reservasi.
+- Admin: CRUD kategori, fasilitas, lapangan, peralatan dan blokir jadwal; reservasi online/offline, pembayaran manual, refund penuh yang dicatat setelah pengembalian, kalender, pelanggan, laporan.
+- API ketersediaan jadwal dan webhook Midtrans.
+- Database transaction dengan row locking untuk mencegah konflik jadwal dan alokasi stok.
+- Pemeriksaan transaksi pending melalui Laravel Scheduler.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Instalasi lokal
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Clone repository dan checkout branch implementasi.
+2. Jalankan composer install dan npm ci.
+3. Salin .env.example ke .env (Windows: Copy-Item .env.example .env).
+4. Buat database MySQL bernama sporthub; sesuaikan DB_USERNAME dan DB_PASSWORD.
+5. Isi SPORTHUB_ADMIN_PASSWORD dengan password lokal unik, minimal 12 karakter, sebelum seeding.
+6. Jalankan php artisan key:generate, php artisan migrate --seed, php artisan storage:link, npm run build.
+7. Jalankan php artisan serve. Buka http://127.0.0.1:8000.
+8. Login admin dengan admin@sporthub.test dan password yang ditentukan di .env. Registrasi pelanggan melalui website.
 
-## Learning Laravel
+Untuk pengembangan aset jalankan npm run dev pada terminal terpisah. Jangan jalankan migrate:fresh pada database yang berisi data penting. Seeding admin hanya berlaku di lingkungan local/testing, dan tidak mengganti password akun yang sudah ada.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Midtrans Sandbox
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Isi MIDTRANS_SERVER_KEY dan MIDTRANS_CLIENT_KEY pada .env, dengan MIDTRANS_IS_PRODUCTION=false. Daftarkan URL HTTPS publik /api/midtrans/webhook pada dashboard Sandbox (gunakan tunnel HTTPS untuk server lokal). Jalankan php artisan schedule:work. Gunakan simulator https://simulator.sandbox.midtrans.com/ untuk BCA/BNI VA. Status pembayaran diverifikasi oleh server, bukan callback browser. Pembatalan dan expiry yang belum pasti tidak melepaskan slot. Jika permintaan token gagal dan hasil gateway tidak diketahui, admin perlu memeriksa dashboard Midtrans.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Integrasi memakai HTTP Client Laravel secara langsung, sehingga tidak perlu menginstal SDK tambahan. Refund dilakukan di luar aplikasi dan dicatat manual. Penerimaan bersih bukan laba usaha dan tidak mengurangi biaya gateway.
 
-## Agentic Development
+## Pengujian
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- php artisan optimize:clear
+- php artisan test
+- npm run build
+- php artisan route:list
 
-```bash
-composer require laravel/boost --dev
+PHPUnit memakai SQLite in-memory. Pengujian HTTP Midtrans memakai fake response; pembayaran Sandbox asli dan penguncian transaksi paralel MySQL harus diuji terpisah. Jangan gunakan kredensial produksi dalam testing.
 
-php artisan boost:install
-```
+## Status dan batasan
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Implementasi ini merupakan branch pengembangan. Belum dinyatakan lulus pengujian runtime. Frontend saat ini Blade, Tailwind dan JavaScript; Vue.js belum terpasang. Tidak ada QR code, marketplace multi-merchant, refund otomatis, atau ekspor laporan. File .env tidak boleh diunggah. Gunakan APP_DEBUG=false dan password kuat jika membuka tunnel publik.
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Kontribusi anggota kelompok dicatat melalui commit masing-masing sesuai pekerjaan sebenarnya.

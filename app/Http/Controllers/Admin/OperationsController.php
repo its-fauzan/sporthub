@@ -41,7 +41,7 @@ class OperationsController extends Controller
             $slots=[];
             for ($hour=(int)substr($court->opening_time,0,2);$hour<(int)substr($court->closing_time,0,2);$hour++) {
                 $start=sprintf('%02d:00:00',$hour); $end=sprintf('%02d:00:00',$hour+1);
-                $overlap=fn($item)=>$item->start_time<$end && $item->end_time>$start;
+                $overlap=fn($item)=>substr($item->start_time,0,5)<substr($end,0,5) && substr($item->end_time,0,5)>substr($start,0,5);
                 $booking=$court->bookings->first($overlap); $block=$court->blockedSchedules->first($overlap);
                 $status=match(true){$booking!==null=>$booking->status,$block!==null=>'blocked',!$court->is_active=>'inactive',$date.' '.$start<=now()->format('Y-m-d H:i:s')=>'past',default=>'available'};
                 $slots[]=['start'=>substr($start,0,5),'end'=>substr($end,0,5),'status'=>$status,'booking'=>$booking,'block'=>$block];

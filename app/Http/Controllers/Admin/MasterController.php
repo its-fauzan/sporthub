@@ -29,6 +29,7 @@ class MasterController extends Controller
         [$model,$title,$fields] = $this->config($module);
         $search = $request->validate(['search'=>'nullable|string|max:100'])['search'] ?? '';
         $query = $model::query();
+        if (in_array($module,['courts','equipment'])) $query->with('sportCategory');
         if ($module === 'blocked-schedules') {
             $query->with('court')->when($search,fn($q)=>$q->where(fn($q)=>$q->where('reason','like',"%{$search}%")->orWhereHas('court',fn($q)=>$q->where('name','like',"%{$search}%"))));
         } else {
@@ -119,8 +120,8 @@ class MasterController extends Controller
                     }
                     $item = $id ? $model::lockForUpdate()->findOrFail($id) : new $model;
                     if ($id && (int)$item->court_id !== (int)$oldCourt) $this->reject('Data berubah, muat ulang.');
-                    if ($court->bookings()->where('booking_date',$data['date'])->whereIn('status',['pending','confirmed'])->where('start_time','<',$data['end_time'])->where('end_time','>',$data['start_time'])->exists()
-                    || $court->blockedSchedules()->where('date',$data['date'])->when($id,fn($q)=>$q->where('id','!=',$id))->where('start_time','<',$data['end_time'])->where('end_time','>',$data['start_time'])->exists()) {
+                    if ($court->bookings()->where('booking_date',$data['date'])->whereIn('status',['pending','confirmed'])->lockForUpdate()->get()->contains(fn($b)=>substr($b->start_time,0,5)<$data['end_time'] && substr($b->end_time,0,5)>$data['start_time'])
+                    || $court->blockedSchedules()->where('date',$data['date'])->when($id,fn($q)=>$q->where('id','!=',$id))->lockForUpdate()->get()->contains(fn($b)=>substr($b->start_time,0,5)<$data['end_time'] && substr($b->end_time,0,5)>$data['start_time'])) {
                         $this->reject('Jadwal bertabrakan dengan reservasi atau blokir lain.');
                     }
                 } else {
@@ -135,6 +136,9 @@ class MasterController extends Controller
                     if ((int)$item->sport_category_id !== (int)$data['sport_category_id'] || $data['stock'] < $item->stock || !$data['is_active']) $this->reject('Peralatan memiliki reservasi aktif.');
                 }
                 $oldImage = $newImage ? $item->image : null;
+                foreach (['opening_time','closing_time','start_time','end_time'] as $key) {
+                    if (isset($data[$key])) $data[$key] .= ':00';
+                }
                 $item->fill($data)->save();
                 if ($module === 'courts') $item->facilities()->sync($facilityIds);
                 return $oldImage;

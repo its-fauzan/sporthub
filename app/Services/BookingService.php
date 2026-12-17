@@ -47,7 +47,7 @@ class BookingService
         if ($items->isEmpty()) return [];
         $reserved=DB::table('booking_equipment')->join('bookings','bookings.id','=','booking_equipment.booking_id')
             ->whereIn('booking_equipment.equipment_id',$items->pluck('id'))->where('bookings.booking_date',$data['booking_date'])
-            ->whereIn('bookings.status',['pending','confirmed'])->where('bookings.start_time','<',$data['end_time'])->where('bookings.end_time','>',$data['start_time'])
+            ->whereIn('bookings.status',['pending','confirmed'])
             ->select('booking_equipment.equipment_id','booking_equipment.quantity','bookings.start_time','bookings.end_time')->get()->groupBy('equipment_id');
         return $items->map(function ($item) use ($reserved,$slots) {
             $maximum=0;
@@ -102,7 +102,7 @@ class BookingService
             $booking=Booking::create([
                 'booking_code'=>$code,'user_id'=>$manual?null:$actor->id,'created_by'=>$actor->id,'court_id'=>$court->id,
                 'customer_name'=>$data['customer_name'],'customer_phone'=>$data['customer_phone'],'booking_date'=>$data['booking_date'],
-                'start_time'=>$data['start_time'],'end_time'=>$data['end_time'],'duration'=>$duration,'court_price'=>$court->price_per_hour,
+                'start_time'=>$data['start_time'].':00','end_time'=>$data['end_time'].':00','duration'=>$duration,'court_price'=>$court->price_per_hour,
                 'court_subtotal'=>$courtSubtotal,'equipment_subtotal'=>$equipmentSubtotal,'total_price'=>$total,'source'=>$manual?'offline':'online',
                 'status'=>$manual?'confirmed':'pending','expires_at'=>$expires,'notes'=>$data['notes']??null,
             ]);
