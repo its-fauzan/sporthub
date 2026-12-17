@@ -31,3 +31,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth','role:admin'])->group
         Route::delete('/{record}',[MasterController::class,'destroy'])->whereNumber('record')->name('destroy');
     });
 });
+
+Route::get('/courts',[\App\Http\Controllers\Customer\CourtController::class,'index'])->name('courts.index');
+Route::get('/courts/{court}',[\App\Http\Controllers\Customer\CourtController::class,'show'])->name('courts.show');
+Route::middleware(['auth','role:customer'])->group(function () {
+    Route::get('/checkout',[\App\Http\Controllers\Customer\BookingController::class,'checkout'])->name('customer.checkout.show');
+    Route::post('/checkout',[\App\Http\Controllers\Customer\BookingController::class,'store'])->middleware('throttle:10,1')->name('customer.checkout.store');
+    Route::get('/my-bookings',[\App\Http\Controllers\Customer\BookingController::class,'index'])->name('customer.bookings.index');
+    Route::get('/my-bookings/{booking:booking_code}',[\App\Http\Controllers\Customer\BookingController::class,'show'])->name('customer.bookings.show');
+});

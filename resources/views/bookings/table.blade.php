@@ -1,0 +1,5 @@
+<div class="table-wrap"><table class="data-table"><thead><tr><th>Kode</th>@if($admin)<th>Pelanggan</th>@endif<th>Lapangan</th><th>Jadwal</th><th>Total</th><th>Reservasi</th><th>Pembayaran</th><th>Aksi</th></tr></thead><tbody>
+@forelse($bookings as $booking)
+<tr><td>{{ $booking->booking_code }}</td>@if($admin)<td>{{ $booking->customer_name }}<p class="text-xs text-gray-500">{{ $booking->source }}</p></td>@endif<td>{{ $booking->court->name }}</td><td>{{ $booking->booking_date->format('d/m/Y') }}<p class="text-xs text-gray-500">{{ substr($booking->start_time,0,5) }}–{{ substr($booking->end_time,0,5) }}</p></td><td>Rp{{ number_format($booking->total_price,0,',','.') }}</td><td>{{ $booking->status }}</td><td>{{ $booking->payment?->refunded_at?'Refund':($booking->payment?->status??'-') }}</td><td><a class="btn" href="{{ $admin?route('admin.bookings.show',$booking):route('customer.bookings.show',$booking->booking_code) }}">Detail</a></td></tr>
+@empty<tr><td colspan="8" class="text-center">Belum ada reservasi.</td></tr>@endforelse
+</tbody></table></div>
