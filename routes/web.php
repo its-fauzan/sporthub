@@ -20,7 +20,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout',[AuthController::class,'logout'])->middleware('auth')->name('logout');
 
 Route::prefix('admin')->name('admin.')->middleware(['auth','role:admin'])->group(function () {
-    Route::get('/dashboard',fn () => view('admin.dashboard'))->name('dashboard');
+    Route::get('/dashboard',[\App\Http\Controllers\Admin\ReportController::class,'dashboard'])->name('dashboard');
     Route::prefix('master/{module}')->where(['module'=>'sport-categories|facilities|courts|equipment|blocked-schedules'])->name('master.')->group(function () {
         Route::get('/',[MasterController::class,'index'])->name('index');
         Route::get('/create',[MasterController::class,'create'])->name('create');
@@ -45,4 +45,14 @@ Route::middleware(['auth','role:customer','throttle:10,1'])->prefix('my-bookings
     Route::post('/payment/token',[\App\Http\Controllers\Customer\PaymentController::class,'token'])->name('customer.payments.token');
     Route::post('/payment/refresh',[\App\Http\Controllers\Customer\PaymentController::class,'refresh'])->name('customer.payments.refresh');
     Route::post('/cancel',[\App\Http\Controllers\Customer\PaymentController::class,'cancel'])->name('customer.bookings.cancel');
+});
+
+Route::prefix('admin')->name('admin.')->middleware(['auth','role:admin'])->group(function () {
+    Route::resource('bookings',\App\Http\Controllers\Admin\BookingController::class)->only(['index','create','store','show']);
+    Route::post('/bookings/{booking}/{action}',[\App\Http\Controllers\Admin\BookingController::class,'action'])->where('action','pay|complete|cancel|refund|refresh')->middleware('throttle:20,1')->name('bookings.action');
+    Route::get('/payments',[\App\Http\Controllers\Admin\OperationsController::class,'payments'])->name('payments.index');
+    Route::get('/customers',[\App\Http\Controllers\Admin\OperationsController::class,'customers'])->name('customers.index');
+    Route::get('/customers/{customer}',[\App\Http\Controllers\Admin\OperationsController::class,'customer'])->name('customers.show');
+    Route::get('/schedules',[\App\Http\Controllers\Admin\OperationsController::class,'schedules'])->name('schedules.index');
+    Route::get('/reports',[\App\Http\Controllers\Admin\ReportController::class,'index'])->name('reports.index');
 });
