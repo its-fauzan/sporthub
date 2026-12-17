@@ -40,3 +40,9 @@ Route::middleware(['auth','role:customer'])->group(function () {
     Route::get('/my-bookings',[\App\Http\Controllers\Customer\BookingController::class,'index'])->name('customer.bookings.index');
     Route::get('/my-bookings/{booking:booking_code}',[\App\Http\Controllers\Customer\BookingController::class,'show'])->name('customer.bookings.show');
 });
+
+Route::middleware(['auth','role:customer','throttle:10,1'])->prefix('my-bookings/{booking:booking_code}')->group(function () {
+    Route::post('/payment/token',[\App\Http\Controllers\Customer\PaymentController::class,'token'])->name('customer.payments.token');
+    Route::post('/payment/refresh',[\App\Http\Controllers\Customer\PaymentController::class,'refresh'])->name('customer.payments.refresh');
+    Route::post('/cancel',[\App\Http\Controllers\Customer\PaymentController::class,'cancel'])->name('customer.bookings.cancel');
+});
